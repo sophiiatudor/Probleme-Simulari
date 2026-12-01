@@ -5,118 +5,40 @@ using namespace std;
 ifstream fin("spiralmatrix.in");
 ofstream fout("spiralmatrix.out");
 
-int main()
+void afiseazaPozitia(long long n, long long p)
 {
-    long long n, capat1, capat2, val = 1;
-    long long x1, y1, x2, y2;
-    fin >> n;
+    long long st = 0, dr = (n - 1) / 2;
 
-    long long sus = 1, jos = n, stanga = 1, dreapta = n;
-    bool ok = true;
-
-    capat1 = n * n / 2;
-    capat2 = n * n - capat1 + 1;
-
-    while (sus <= jos && stanga <= dreapta && ok)
+    while (st < dr)
     {
-        for (long long i = stanga; i <= dreapta; i++)
-        {
-            if (val == capat1)
-            {
-                x1 = sus;
-                y1 = i;
-            }
+        long long inel = (st + dr + 1) / 2;
+        long long latura = n - 2 * inel;
+        long long primul = n * n - latura * latura + 1;
 
-            if (val == capat2)
-            {
-                x2 = sus;
-                y2 = i;
-                ok = false;
-                break;
-            }
-
-            val++;
-        }
-
-        if (!ok) break;
-
-        sus++;
-
-        for (long long i = sus; i <= jos; i++)
-        {
-            if (val == capat1)
-            {
-                x1 = i;
-                y1 = dreapta;
-            }
-
-            if (val == capat2)
-            {
-                x2 = i;
-                y2 = dreapta;
-                ok = false;
-                break;
-            }
-
-            val++;
-        }
-
-        if (!ok) break;
-
-        dreapta--;
-
-        if (sus <= jos)
-        {
-            for (long long i = dreapta; i >= stanga; i--)
-            {
-                if (val == capat1)
-                {
-                    x1 = jos;
-                    y1 = i;
-                }
-
-                if (val == capat2)
-                {
-                    x2 = jos;
-                    y2 = i;
-                    ok = false;
-                    break;
-                }
-
-                val++;
-            }
-
-            if (!ok) break;
-
-            jos--;
-        }
-
-        if (stanga <= dreapta)
-        {
-            for (long long i = jos; i >= sus; i--)
-            {
-                if (val == capat1)
-                {
-                    x1 = i;
-                    y1 = stanga;
-                }
-
-                if (val == capat2)
-                {
-                    x2 = i;
-                    y2 = stanga;
-                    ok = false;
-                    break;
-                }
-
-                val++;
-            }
-
-            stanga++;
-        }
+        if (primul <= p) st = inel;
+        else dr = inel - 1;
     }
 
-    fout << x1 << ' ' << y1 << '\n' << x2 << ' ' << y2;
+    long long latura = n - 2 * st;
+    long long sus = st + 1, stanga = st + 1;
+    long long d = latura - 1;
+    long long pasi = p - (n * n - latura * latura + 1);
 
-    return 0;
+    if (pasi <= d) fout << sus << ' ' << stanga + pasi << '\n';
+    else if (pasi <= 2 * d) fout << sus + (pasi - d) << ' ' << stanga + d << '\n';
+    else if (pasi <= 3 * d) fout << sus + d << ' ' << stanga + d - (pasi - 2 * d) << '\n';
+    else fout << sus + d - (pasi - 3 * d) << ' ' << stanga << '\n';
+}
+
+int main()
+{
+    long long n;
+    fin >> n;
+
+    long long total = n * n;
+    long long capat1 = total / 2;
+    long long capat2 = total - capat1 + 1;
+
+    afiseazaPozitia(n, capat1);
+    afiseazaPozitia(n, capat2);
 }
