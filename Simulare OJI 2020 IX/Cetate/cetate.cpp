@@ -1,5 +1,7 @@
 #include <fstream>
 #include <limits.h>
+#include <deque>
+#include <utility>
 
 using namespace std;
 
@@ -34,9 +36,7 @@ int main()
             {
                 int jos = i + k - 1;
                 int dreapta = j + k - 1;
-
                 long long sum = sp[jos][dreapta] - sp[i - 1][dreapta] - sp[jos][j - 1] + sp[i - 1][j - 1];
-
                 if (sum > maxim)
                 {
                     maxim = sum;
@@ -46,38 +46,52 @@ int main()
             }
         }
 
-        fout << maxim << "\n" << i1 << " " << j1 << " " << i1 + k - 1 << " " << j1 + k - 1;
+        fout << maxim << '\n' << i1 << ' ' << j1 << ' ' << i1 + k - 1 << ' ' << j1 + k - 1 << '\n';
     }
 
     else
     {
         long long maxim = LLONG_MIN;
-        int i1 = 1, j1 = 1, i2 = 1, j2 = 1;
+        long long s[401], p[401];
+        pair<pair<int, int>, pair<int, int>> rasp;
 
-        for (int sus = 1; sus <= n; sus++)
+        for (int i1 = 1; i1 <= n; i1++)
         {
-            for (int jos = sus; jos <= n && jos <= sus + k - 1; jos++)
+            for (int i2 = i1; i2 <= n && i2 - i1 + 1 <= k; i2++)
             {
-                for (int stanga = 1; stanga <= m; stanga++)
+                for (int j = 1; j <= m; j++)
                 {
-                    for (int dreapta = stanga; dreapta <= m && dreapta <= stanga + k - 1; dreapta++)
-                    {
-                        long long sum = sp[jos][dreapta] - sp[sus - 1][dreapta] - sp[jos][stanga - 1] + sp[sus - 1][stanga - 1];
+                    s[j] = sp[i2][j] - sp[i1 - 1][j] - sp[i2][j - 1] + sp[i1 - 1][j - 1];
+                }
 
-                        if (sum > maxim || (sum==maxim && sus < i1 && stanga < j1 && jos < i2 && dreapta < j2))
-                        {
-                            maxim = sum;
-                            i1 = sus;
-                            j1 = stanga;
-                            i2 = jos;
-                            j2 = dreapta;
-                        }
+                p[0] = 0;
+                for (int j = 1; j <= m; j++) p[j] = p[j - 1] + s[j];
+                deque<int> stk;
+
+                for (int dr = 1; dr <= m; dr++)
+                {
+                    int nou = dr - 1;
+
+                    while (!stk.empty() && p[nou] < p[stk.back()]) stk.pop_back();
+                    stk.push_back(nou);
+
+                    if (stk.front() < dr - k) stk.pop_front();
+
+                    int st = stk.front() + 1;
+                    long long sum = p[dr] - p[stk.front()];
+
+                    pair<pair<int, int>, pair<int, int>> config = { {i1, st}, {i2, dr} };
+
+                    if (sum > maxim || (sum == maxim && config < rasp))
+                    {
+                        maxim = sum;
+                        rasp = config;
                     }
                 }
             }
         }
 
-        fout << maxim << '\n' << i1 << ' ' << j1 << ' ' << i2 << ' ' << j2;
+        fout << maxim << '\n' << rasp.first.first << ' ' << rasp.first.second << ' ' << rasp.second.first << ' ' << rasp.second.second << '\n';
     }
 
     return 0;
